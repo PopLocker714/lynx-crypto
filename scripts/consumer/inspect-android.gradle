@@ -1,4 +1,5 @@
 import groovy.json.JsonOutput
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
 import org.gradle.api.artifacts.component.ProjectComponentIdentifier
 
 gradle.projectsEvaluated {
@@ -20,13 +21,17 @@ gradle.projectsEvaluated {
             ['Debug', 'Release'].each { variant ->
                 def configuration = app.configurations
                     .getByName("${variant.toLowerCase()}RuntimeClasspath")
-                def linked = configuration.incoming.resolutionResult.allComponents
-                    .collect { it.id }.findAll { it instanceof ProjectComponentIdentifier }
+                def components = configuration.incoming.resolutionResult.allComponents*.id
+                def linked = components.findAll { it instanceof ProjectComponentIdentifier }
                     .collect { it.projectPath }
+                def runtime = components.findAll { it instanceof ModuleComponentIdentifier }
+                    .findAll { (it.group == 'com.tiktok.sparkling' && it.module == 'sparkling') ||
+                        (it.group == 'org.lynxsdk.lynx' && it.module == 'lynx') }
+                    .collectEntries { [(it.group + ':' + it.module): it.version] }
                 def registry = app.tasks.getByName("compile${variant}JavaWithJavac").source.files
                     .findAll { it.name == 'LynxAutolinkGenerated.java' }
                     .collect { it.canonicalPath }
-                variants[variant] = [projects: linked, registry: registry]
+                variants[variant] = [projects: linked, registry: registry, runtime: runtime]
             }
             new File(System.getenv('LYNX_BINDING_OUTPUT')).text =
                 JsonOutput.toJson([projects: projects, variants: variants])

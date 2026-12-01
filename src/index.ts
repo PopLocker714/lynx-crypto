@@ -26,10 +26,8 @@ const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f
 
 // The intrinsic getter reads the internal TypedArray kind across realms and ignores
 // an own Symbol.toStringTag property. DataView has no TypedArray kind.
-const typedArrayKind = Object.getOwnPropertyDescriptor(
-    Object.getPrototypeOf(Uint8Array.prototype),
-    Symbol.toStringTag
-)?.get
+const typedArrayPrototype = Object.getPrototypeOf(Uint8Array.prototype)
+const typedArrayKind = Object.getOwnPropertyDescriptor(typedArrayPrototype, Symbol.toStringTag)?.get
 
 const INTEGER_ARRAY_KINDS = new Set([
     'Int8Array',
@@ -63,18 +61,22 @@ export function getRandomValues<T extends IntegerTypedArray>(array: T): T {
                 : '@lynx-lab/crypto: getRandomValues() expects an integer TypedArray'
         )
     }
-    if (array.byteLength > MAX_BYTES) {
+    // Read the intrinsic view geometry too: callers can shadow these properties.
+    const byteLength: number = Reflect.get(typedArrayPrototype, 'byteLength', array)
+    if (byteLength > MAX_BYTES) {
         throw domError(
             'QuotaExceededError',
-            `@lynx-lab/crypto: byteLength ${array.byteLength} exceeds ${MAX_BYTES}`
+            `@lynx-lab/crypto: byteLength ${byteLength} exceeds ${MAX_BYTES}`
         )
     }
-    if (array.byteLength === 0) return array
+    if (byteLength === 0) return array
 
-    const encoded: unknown = getNativeModule().randomBytesBase64(array.byteLength)
+    const buffer: ArrayBufferLike = Reflect.get(typedArrayPrototype, 'buffer', array)
+    const byteOffset: number = Reflect.get(typedArrayPrototype, 'byteOffset', array)
+    const encoded: unknown = getNativeModule().randomBytesBase64(byteLength)
 
     // byteOffset учитывается, поэтому вид на часть большего буфера работает.
-    const view = new Uint8Array(array.buffer, array.byteOffset, array.byteLength)
+    const view = new Uint8Array(buffer, byteOffset, byteLength)
     if (typeof encoded !== 'string') {
         throw new TypeError('@lynx-lab/crypto: native randomBytesBase64() returned a non-string')
     }
@@ -84,11 +86,11 @@ export function getRandomValues<T extends IntegerTypedArray>(array: T): T {
         throw new Error('@lynx-lab/crypto: native returned malformed base64')
     }
 
-    if (written !== array.byteLength) {
+    if (written !== byteLength) {
         // Никогда не отдаём наполовину случайный буфер. Короткое чтение означает,
         // что нативный CSPRNG отказал или мост обрезал. Оба случая должны быть громкими.
         view.fill(0)
-        throw new Error(`@lynx-lab/crypto: native returned ${written} of ${array.byteLength} bytes`)
+        throw new Error(`@lynx-lab/crypto: native returned ${written} of ${byteLength} bytes`)
     }
 
     decodeBase64Into(encoded, view)

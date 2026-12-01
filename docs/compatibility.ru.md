@@ -14,8 +14,8 @@ TypeScript peers, ReactLynx и версия host — независимые ос
 Текущему host probe нужен iOS deployment override 15.6 для Pods с Xcode 27.2.
 Это ограничение host/toolchain, не проверка работы на iOS 12 и не изменение podspec
 библиотеки. Устройства с минимальными Android 23 / iOS 12 не проверены.
-CI использует Xcode 16.4 на macos-15; локальные проверки Xcode 27.2 — отдельный профиль.
-Успех локальных команд не означает, что GitHub CI уже был выполнен.
+18 ноября 2026 на `cfffe739` прошли JS, Android и iOS задачи CI (Xcode 27.2 на `xcode-27`).
+Аудит зависимостей в этом запуске не прошёл. См. [результаты CI](https://github.com/PopLocker714/lynx-lab/blob/docs/package-standards/docs/evidence/local-ci-2026-11-18/results.json).
 
 Для приёмки кандидата записываются source commit, SHA256 tarball, commit и lock hashes
 host, ReactLynx/native runtime, ОС/устройство, compile/target/min SDK, JDK/Gradle/Kotlin/AGP,
@@ -46,4 +46,4 @@ Source `9d1bd34`, SHA256 tarball `11be0db8735d435a58a4f1f4443b566d7ec4c5e0076519
 
 Source `6805c374`, архив `c73335d3eb9ec10c4c25cd3513966da46995de733047ec6c0720e5bb4fa1a290`, добавляет source-binding tooling; изменены только CONTRIBUTING EN/RU и package.json, 49 файлов идентичны. Actual native bindings и Release native smoke прошли на обоих устройствах с ReactLynx 0.125.0 / types 4.2.1 / Rsbuild 2.1.10 при прежнем native host. Evidence: probe source `616c66a`, evidence `51ae596`, `docs/evidence/lifecycle-2026-11-17/results.json`; исходные полные сценарии: Lynx Lab `72d8262`, `docs/evidence/crypto-2026-11-16/results.json`.
 
-Это последующее изменение касается только документации. Hash проверенного архива обозначает прежний точный артефакт; его нельзя выдавать за hash новой упаковки. Minimum OS, remote CI и готовность выпуска не подтверждены.
+Хеши выше относятся к историческим артефактам. Новым кандидатам нужна отдельная проверка исходников и архива. Minimum OS и готовность выпуска не подтверждены.

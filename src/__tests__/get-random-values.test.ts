@@ -30,6 +30,20 @@ describe('getRandomValues', () => {
         expect(whole.slice(4, 12).some((b) => b !== 0)).toBe(true)
     })
 
+    it('uses the actual view bounds even when the public properties are shadowed', () => {
+        setNativeModule({ randomBytesBase64: () => 'AQI=', randomUUID: () => '' })
+        const bytes = new Uint8Array(4)
+        const view = bytes.subarray(1, 3)
+        Object.defineProperties(view, {
+            buffer: { value: new ArrayBuffer(4) },
+            byteLength: { value: 0 },
+            byteOffset: { value: 0 },
+        })
+
+        expect(getRandomValues(view)).toBe(view)
+        expect([...bytes]).toEqual([0, 1, 2, 0])
+    })
+
     it('работает для всех целочисленных представлений', () => {
         setNativeModule(createFakeCrypto())
         for (const a of [

@@ -35,6 +35,10 @@ function fixture() {
     for (const variant of ['Debug', 'Release']) {
         android.variants[variant] = {
             projects: [project.path],
+            runtime: {
+                'com.tiktok.sparkling:sparkling': '2.1.0-rc.36',
+                'org.lynxsdk.lynx:lynx': '3.9.0',
+            },
             registry: [
                 write(
                     join(
@@ -109,6 +113,14 @@ test('detects changes to inspected iOS source configurations after build', () =>
     const evidence = { ios: validateIOSBinding(f.host, f.installed, f.ios) }
     f.write(f.ios.sourceConfigurations[0], 'EXCLUDED_SOURCE_FILE_NAMES = Module.m')
     expect(() => assertBindingFilesUnchanged(evidence)).toThrow('Build input changed')
+})
+
+test('rejects a resolved SDK mismatch even when source binding is correct', () => {
+    const f = fixture()
+    f.android.variants.Release.runtime['org.lynxsdk.lynx:lynx'] = '4.0.1'
+    expect(() => validateAndroidBinding(f.host, f.installed, f.android)).toThrow(
+        'Release expected org.lynxsdk.lynx:lynx:3.9.0, resolved 4.0.1'
+    )
 })
 
 test('rejects package project absent from Release runtime graph', () => {

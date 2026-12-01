@@ -13,6 +13,10 @@ const moduleName = 'LynxCryptoModule'
 const namespace = 'dev.lynxlab.crypto'
 const kotlinFiles = ['LynxCryptoModule.kt']
 const variants = ['Debug', 'Release']
+const androidRuntime = {
+    'com.tiktok.sparkling:sparkling': '2.1.0-rc.36',
+    'org.lynxsdk.lynx:lynx': '3.9.0',
+}
 
 function requireBinding(condition, message) {
     if (!condition) throw new Error(`Consumer source binding: ${message}`)
@@ -45,7 +49,16 @@ export function validateAndroidBinding(host, installed, model) {
         join(directory, 'src/main/java', namespace.replaceAll('.', '/'), file)
     )
     const registries = []
+    const runtime = {}
     for (const variant of variants) {
+        const resolvedRuntime = model.variants[variant].runtime
+        for (const [component, expected] of Object.entries(androidRuntime)) {
+            requireBinding(
+                resolvedRuntime?.[component] === expected,
+                `${variant} expected ${component}:${expected}, resolved ${resolvedRuntime?.[component] ?? 'none'}`
+            )
+        }
+        runtime[variant] = resolvedRuntime
         samePaths(project.sources[variant], sources, `${variant} Kotlin compiler sources differ`)
         requireBinding(
             model.variants[variant].projects.includes(project.path),
@@ -71,7 +84,12 @@ export function validateAndroidBinding(host, installed, model) {
         )
         registries.push(registry)
     }
-    return { project: project.path, directory, files: fileEvidence([...sources, ...registries]) }
+    return {
+        project: project.path,
+        directory,
+        runtime,
+        files: fileEvidence([...sources, ...registries]),
+    }
 }
 
 export function validateIOSBinding(host, installed, model) {
