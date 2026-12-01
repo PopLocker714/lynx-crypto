@@ -67,8 +67,7 @@
         "check:android": "bun scripts/check-android.mjs",
         "check:ios": "bun scripts/check-ios.mjs",
         "check:consumer": "bun scripts/check-consumer.mjs",
-        "check:audit": "bun scripts/check-audit.mjs",
-        "release:dry-run": "semantic-release --dry-run",
+        "check:audit": "bun audit",
         "check:consumer:bindings": "bun scripts/check-consumer-bindings.mjs",
         "test:release": "bun test scripts/release/*.test.mjs",
         "release:prepare": "bun scripts/release/prepare.mjs",
@@ -83,13 +82,11 @@
         }
     },
     "devDependencies": {
+        "@actions/core": "3.0.1",
         "@biomejs/biome": "2.5.9",
         "@lynx-js/types": "^4.1.0",
-        "@semantic-release/changelog": "^6.0.3",
-        "@semantic-release/git": "^10.0.1",
         "@types/node": "22.19.21",
-        "conventional-changelog-conventionalcommits": "^9.0.0",
-        "semantic-release": "^25.0.9",
+        "libnpmpublish": "12.0.1",
         "typescript": "5.9.3",
         "vitest": "4.1.12"
     },
@@ -97,8 +94,5 @@
         "access": "public",
         "registry": "https://registry.npmjs.org/"
     },
-    "packageManager": "bun@1.4.0",
-    "overrides": {
-        "npm": "11.21.2"
-    }
+    "packageManager": "bun@1.4.0"
 }

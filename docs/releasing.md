@@ -4,7 +4,6 @@
 
 Publishing is manual and remains unavailable until a final version, complete acceptance
 and remote configuration exist. Local `release` / `prepublishOnly` deliberately fail.
-`release:dry-run` is only semantic-release analysis; it never authorizes publication.
 No version is changed automatically, no Git tag or GitHub release is created by this pipeline.
 
 ## Prerequisites
@@ -19,12 +18,12 @@ uses GitHub's **npm-release** environment; additional reviewer/branch protection
 repository policy. Explicit manual dispatch by an authorized maintainer is the release approval;
 no second reviewer is required by this tooling. Repository administrators control settings and workflow code.
 No long-lived npm token is configured. These remote settings and execution have not been
-verified by local unit tests. The workflow uses GitHub-hosted runners, Node 22.14.0 and npm
-11.21.2 (installed by Bun from the lockfile).
+verified by local unit tests. The workflow uses GitHub-hosted runners, Node 24.19.0 and the lockfile-pinned
+`libnpmpublish` library maintained by npm.
 
-Bun handles installs, scripts and packing. The sole npm adapter is publishing the accepted
-`.tgz` through Node: Bun currently cannot generate provenance. `NPM_CONFIG_PROVENANCE=true`
-and `--provenance` are explicit; `--ignore-scripts` prevents lifecycle repacking/execution.
+Bun installs dependencies, packs and runs the checks. The Node publisher exchanges a
+GitHub OIDC identity for a package-scoped npm token and passes the verified tarball
+bytes to `libnpmpublish` with provenance enabled. The token stays in memory.
 
 ## Prepare, test, publish
 
@@ -48,8 +47,8 @@ and `--provenance` are explicit; `--ignore-scripts` prevents lifecycle repacking
    **sha256**. The gate checks GitHub's run provenance (repository, workflow, event, main,
    success, source ancestry), manifest and actual tarball bytes, unchanged package source,
    source-pinned policy and complete QA. A separate publish job repeats the
-   gate and publishes exactly the downloaded `package.tgz`; it never calls pack/build or
-   semantic-release. CI is inherited from the successful prepare run, not a different commit.
+   gate and sends the exact bytes of the downloaded `package.tgz`. The QA receipt
+   refers to the same commit as the successful prepare run.
 5. Verify registry/provenance after publication. An existing name/version cannot be replaced.
    If publication succeeded but the job lost its response, inspect the registry before any
    retry. If the artifact expires, prepare a new candidate and revalidate its identity; do
@@ -103,13 +102,12 @@ by an equivalence report. No real QA receipt is generated automatically or inclu
 
 - [Bun publishing and provenance limitation](https://bun.sh/docs/pm/cli/publish)
 - [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/)
+- [npm publishing library](https://github.com/npm/cli/blob/latest/workspaces/libnpmpublish/README.md)
 - [GitHub artifact downloads](https://github.com/actions/download-artifact)
 - [GitHub environment protection](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments)
 
-The publish job reruns `check:audit` before publication to catch newly reported advisories
-and expired exceptions even when the prepare artifact is still retained. The npm adapter
-resolves the existing audited semantic-release → @semantic-release/npm → npm 11.21.2
-dependency, checks its exact version, and invokes only its CLI tarball publisher.
+The publish job reruns `check:audit` before requesting OIDC credentials so new
+advisories can block publication of a previously accepted archive.
 
 ## Finalize Git identity after publication
 

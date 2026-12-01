@@ -3,9 +3,8 @@
 # Выпуск неизменяемого архива
 
 Публикация ручная и недоступна без финальной версии, полного QA и удалённых настроек.
-Локальные `release` / `prepublishOnly` намеренно завершаются ошибкой. `release:dry-run`
-делает только анализ semantic-release и не разрешает выпуск. Версия автоматически не
-меняется; pipeline не создаёт Git tag или GitHub release.
+Локальные `release` и `prepublishOnly` завершаются ошибкой. Версию меняет
+мейнтейнер, он же создаёт Git tag и GitHub release после публикации.
 
 ## Предварительные условия
 
@@ -20,12 +19,12 @@
 maintainer является согласованием выпуска; второй reviewer инструментом не требуется.
 Администраторы контролируют настройки и workflow. Долгоживущих npm
 токенов нет. Локальные unit tests не подтверждают эти настройки или запуск в GitHub.
-Workflow использует GitHub-hosted runners, Node 22.14.0 и npm 11.21.2, установленный Bun из lockfile.
+Workflow использует GitHub-hosted runners, Node 24.19.0 и библиотеку `libnpmpublish`,
+которую поддерживает npm. Версия библиотеки закреплена в lockfile.
 
-Установка, scripts и упаковка выполняются Bun. Единственный npm adapter публикует принятый
-`.tgz` через Node: Bun пока не умеет генерировать provenance. Явно заданы
-`NPM_CONFIG_PROVENANCE=true` и `--provenance`; `--ignore-scripts` исключает lifecycle-упаковку
-и выполнение scripts при публикации.
+Bun устанавливает зависимости, упаковывает и запускает проверки. Скрипт на Node
+обменивает GitHub OIDC identity на токен npm для конкретного пакета и передаёт
+проверенные байты архива в `libnpmpublish` с включённым provenance. Токен хранится в памяти.
 
 ## Подготовка, проверка, публикация
 
@@ -48,9 +47,8 @@ Workflow использует GitHub-hosted runners, Node 22.14.0 и npm 11.21.2
 4. Запустите **Release → stage=publish** на main с **prepare_run_id** и принятым **sha256**.
    Gate проверяет GitHub run provenance (repo/workflow/event/main/success/source ancestry),
    manifest и байты tarball, неизменность source, policy исходного commit и полный QA.
-   Отдельный publish job повторяет gate и публикует скачанный
-   `package.tgz`, не вызывая pack/build/semantic-release. CI относится к успешному prepare
-   run, а не к другому commit.
+   Отдельный publish job повторяет gate и отправляет точные байты скачанного
+   `package.tgz`. QA receipt относится к коммиту успешного prepare run.
 5. После публикации проверьте registry/provenance. Существующие name/version нельзя заменить.
    Если публикация прошла, но ответ потерялся, сначала проверьте registry. После истечения
    artifact подготовьте новый кандидат и заново подтвердите identity; нельзя восстановить
@@ -104,13 +102,12 @@ Reviewer проверяет содержание evidence и реальный п
 
 - [Bun: публикация и ограничение provenance](https://bun.sh/docs/pm/cli/publish)
 - [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/)
+- [Библиотека публикации npm](https://github.com/npm/cli/blob/latest/workspaces/libnpmpublish/README.md)
 - [GitHub: скачивание artifacts](https://github.com/actions/download-artifact)
 - [GitHub environment protection](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments)
 
-Перед публикацией job повторяет `check:audit`: новые advisories и истёкшие исключения
-блокируют выпуск даже пока prepare artifact ещё хранится. npm adapter находит существующую
-проверенную зависимость semantic-release → @semantic-release/npm → npm 11.21.2, проверяет
-точную версию и вызывает только CLI-публикацию готового tarball.
+Перед получением OIDC-токена job повторяет `check:audit`. Новые уязвимости
+могут заблокировать публикацию уже принятого архива.
 
 ## Завершение Git identity после публикации
 

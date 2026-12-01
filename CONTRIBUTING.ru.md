@@ -65,24 +65,11 @@ host-совместимая зависимость; обновление тре�
 в комментарии относится только к этой декларации. Владелец — Lynx Lab; источник —
 standalone Android Lint 2026-11-16; пересмотр до 2026-12-16 или при обновлении host-профиля.
 
-## Исключения dependency audit
+## Аудит зависимостей
 
-`bun run check:audit` выполняет настоящий Bun audit с ровно двумя временными исключениями.
-Guard падает после 2026-12-16 или при изменении bun.lock: новый граф требует review до
-обновления разрешённого hash. Владелец — Lynx Lab. Обе уязвимости остаются неисправленными
-в release-only bundle npm 11.21.2; они приняты как исключения, а не объявлены исправленными:
-
-- [GHSA-3g3m-2fjr-6pw4](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4): glob 13.0.6 может продолжать обход после отмены AbortSignal. Цепочка: semantic-release → @semantic-release/npm → npm (и его tooling) → glob. Наши checks не вызывают этот путь обхода/отмены.
-- [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249): minimatch 10.2.5/10.2.6 усиливает обработку подконтрольных атакующему patterns при optimizationLevel >= 2. Владелец — то же release-only дерево npm; checks не принимают недоверенные glob patterns через этот путь.
-
-Публикация заблокирована. Пересмотр обязателен до снятия блокировки, изменения dependency
-graph или приёма недоверенных patterns. Остальные advisories роняют audit. Исправленные
-glob 14.0.2 / minimatch 11.0.1 нарушают upstream ranges; принудительного major override нет.
-`npm: 11.21.2` — совместимый точечный override: фактические bundled brace-expansion,
-selector parser, undici и ip-address проверены, потому что изменение одного bun.lock
-не заменяло уязвимые файлы в bundle npm 11.19.0. Vitest остаётся на совместимом patch
-4.1.12; исправленные Vite и остальные затронутые transitives закреплены в bun.lock.
-Runtime-зависимости crypto не добавлены.
+`bun run check:audit` проверяет весь lockfile. Workflow использует проверенный
+`libnpmpublish` для публикации принятого архива с provenance.
+[Trusted Publishing и порядок выпуска](./docs/releasing.ru.md).
 
 ## Consumer gate и физический QA
 
@@ -131,8 +118,7 @@ physical QA; отдельные сценарии и exact artifact/toolchain/dev
 Прямые `release` и `prepublishOnly` остаются заблокированы. Ручной workflow
 prepare → QA → publish сохраняет один неизменяемый архив; см. [порядок выпуска](./docs/releasing.ru.md).
 Выберите SemVer и закоммитьте финальные version/changelog до подготовки.
-`release:dry-run` — только рекомендательный анализ. Нужны полный source-bound QA и явный
-manual publish; успешные локальные checks сами по себе не разрешают публикацию.
+Для публикации нужны полный source-bound QA и явное согласование ручного запуска.
 
 ## Документация
 
@@ -142,7 +128,7 @@ manual publish; успешные локальные checks сами по себ�
 ## Соглашения commits и выбор версии
 
 Commit prefix помогает выбрать SemVer. Maintainer выбирает и коммитит финальные
-version/changelog до prepare; анализ semantic-release рекомендательный.
+version/changelog до prepare.
 
 | Prefix | Bump | Раздел CHANGELOG |
 |---|---|---|
@@ -159,5 +145,4 @@ version/changelog до prepare; анализ semantic-release рекоменда
 ## Выпуск неизменяемого архива
 
 Ручной workflow prepare → QA → publish описан в [порядке выпуска](./docs/releasing.ru.md).
-Он публикует принятый архив без переупаковки semantic-release. Прямая локальная публикация
-заблокирована; нужны финальная версия, полный QA и удалённые настройки OIDC/environment.
+Для публикации принятого архива нужны финальная версия, полный QA и настройки OIDC/environment.

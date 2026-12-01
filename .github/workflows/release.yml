@@ -90,7 +90,7 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
-          node-version: '22.14.0'
+          node-version: '24.19.0'
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.0
@@ -101,7 +101,7 @@ jobs:
           path: artifacts/release-candidate
           run-id: ${{ inputs.prepare_run_id }}
           github-token: ${{ github.token }}
-      - name: Recheck current advisories and exception expiry
+      - name: Recheck current advisories
         run: bun run check:audit
       - name: Publish accepted bytes through npm OIDC adapter
-        run: bun scripts/release/publish.mjs
+        run: node scripts/release/publish.mjs

@@ -63,24 +63,11 @@ host-compatible dependency stays pinned; upgrading it requires separate consumer
 The inline suppression applies only to that declaration. Owner: Lynx Lab; source:
 standalone Android Lint 2026-11-16; review by 2026-12-16 or a host profile upgrade.
 
-## Dependency audit exceptions
+## Dependency audit
 
-`bun run check:audit` runs the real Bun audit with exactly two temporary exceptions.
-The guard fails after 2026-12-16 or when bun.lock changes, so a new graph requires
-review before updating the approved hash. Owner: Lynx Lab. Both advisories remain
-unfixed in the release-only npm 11.21.2 bundle; they are accepted, not reported as fixed:
-
-- [GHSA-3g3m-2fjr-6pw4](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4): glob 13.0.6 can continue traversal after an AbortSignal cancellation. Chain: semantic-release → @semantic-release/npm → npm (and npm tooling) → glob. Our checks do not invoke this traversal/cancellation path.
-- [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249): minimatch 10.2.5/10.2.6 can amplify attacker-controlled patterns with optimizationLevel >= 2. The same release-only npm tree owns it; our checks accept no untrusted glob pattern through that path.
-
-Publication is blocked. Reassess both exceptions before removing that blocker, changing
-the dependency graph, or accepting untrusted patterns. Other advisories still fail audit.
-The fixed releases glob 14.0.2 / minimatch 11.0.1 violate upstream dependency ranges;
-there is no forced major override. `npm: 11.21.2` is a compatible targeted override:
-its actual bundled brace-expansion, selector parser, undici and ip-address were checked,
-because updating Bun's lock alone did not replace vulnerable files bundled in npm 11.19.0.
-Vitest stays on the compatible 4.1.12 patch; patched Vite and remaining affected
-transitives are recorded in bun.lock. No runtime dependency was added to crypto.
+`bun run check:audit` checks the complete lockfile. The release workflow uses the
+audited `libnpmpublish` package for the accepted archive and provenance.
+[Npm Trusted Publishing and release steps](./docs/releasing.md).
 
 ## Consumer gate and physical QA
 
@@ -128,8 +115,7 @@ for the separate scenarios in [compatibility](./docs/compatibility.md).
 Direct `release` and `prepublishOnly` remain blocked. The manual prepare → QA → publish
 workflow now preserves one immutable archive; see [Releasing](./docs/releasing.md).
 Choose SemVer explicitly and commit the final version/changelog before preparation.
-`release:dry-run` provides advisory analysis only. Complete source-bound QA and explicit
-manual publish approval are required; passing local checks does not authorize publication.
+Complete source-bound QA and explicit manual approval are required for publication.
 
 ## Documentation
 
@@ -139,7 +125,7 @@ compatibility details live in `docs/` and ship in the tarball. Examples must typ
 ## Commit conventions and version decision
 
 Commit prefixes guide the SemVer decision. The maintainer chooses and commits the final
-version/changelog before prepare; semantic-release analysis is advisory only.
+version/changelog before prepare.
 
 | Prefix | Bump | CHANGELOG section |
 |---|---|---|
@@ -156,5 +142,5 @@ No commit automatically triggers publication.
 ## Immutable release workflow
 
 The manual prepare → QA → publish workflow is documented in [Releasing](./docs/releasing.md).
-It publishes the accepted archive without semantic-release repacking. Direct local publication
-remains blocked; final versions, complete QA and remote OIDC/environment setup are still required.
+The release job publishes the accepted archive. It requires a final version, complete QA
+and remote OIDC/environment setup.
