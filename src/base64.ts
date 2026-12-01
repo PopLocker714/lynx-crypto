@@ -53,7 +53,7 @@ export function decodeBase64Into(input: string, out: Uint8Array): number {
     return written
 }
 
-/** Нужен только тестовому фейку, но лежит рядом, чтобы пара не разъезжалась. */
+/** Encode bytes for the native crypto bridge. */
 export function encodeBase64(bytes: Uint8Array): string {
     let result = ''
     for (let i = 0; i < bytes.length; i += 3) {

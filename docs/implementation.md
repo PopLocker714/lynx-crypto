@@ -3,10 +3,18 @@
 # Implementation
 
 The existing layout stays small: public TypeScript API → validated native bridge →
-Kotlin/Objective-C implementation. There is no React dependency and no background job,
-listener or retained UI object. Calls are synchronous on BTS; a single bounded CSPRNG
-request (at most 65,536 bytes) fits the synchronous WebCrypto contract. The Android
-module owns one thread-safe SecureRandom instance. iOS uses local NSMutableData and ARC.
+Kotlin/Objective-C implementation. RNG and UUID are synchronous on BTS. Android uses
+SecureRandom and iOS uses SecRandomCopyBytes and NSUUID. The `subtle` calls pass a
+byte snapshot to native background work with a callback. Android uses MessageDigest
+and Mac. iOS uses CommonCrypto. Equal-length MAC comparison visits every byte
+regardless of the first differing position.
+The native call acknowledges queue acceptance synchronously. A rejected call
+can fail the promise before callback delivery.
+
+The native API puts a numeric protocol version before the Base64 arguments. Lynx
+3.9.0 and 4.0.1 log a string in argument zero and send it to their bridge monitors.
+Specialized bridge recording can still capture the complete call. Use synthetic
+keys and messages when recording native calls.
 
 String/base64 is the established bridge representation. Lynx copies ArrayBuffers across
 the bridge; a TypedArray cannot be mutated in place by native code. The JS wrapper fills

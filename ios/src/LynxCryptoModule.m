@@ -1,5 +1,20 @@
 #import "LynxCryptoModule.h"
+#import <CommonCrypto/CommonDigest.h>
+#import <CommonCrypto/CommonHMAC.h>
 #import <Security/Security.h>
+
+static const NSInteger SubtleBridgeVersion = 1;
+
+static NSData *HmacSHA256(NSString *encodedKey, NSString *encodedData) {
+    NSData *key = [[NSData alloc] initWithBase64EncodedString:encodedKey options:0];
+    NSData *data = [[NSData alloc] initWithBase64EncodedString:encodedData options:0];
+    if (key.length == 0 || data == nil) {
+        return nil;
+    }
+    uint8_t mac[CC_SHA256_DIGEST_LENGTH];
+    CCHmac(kCCHmacAlgSHA256, key.bytes, key.length, data.bytes, data.length, mac);
+    return [NSData dataWithBytes:mac length:sizeof(mac)];
+}
 
 @implementation LynxCryptoModule
 
@@ -14,6 +29,11 @@
     return @{
         @"randomBytesBase64" : NSStringFromSelector(@selector(randomBytesBase64:)),
         @"randomUUID" : NSStringFromSelector(@selector(randomUUID)),
+        @"digestSha256Base64" : NSStringFromSelector(@selector(digestSha256Base64:data:callback:)),
+        @"signHmacSha256Base64" :
+            NSStringFromSelector(@selector(signHmacSha256Base64:key:data:callback:)),
+        @"verifyHmacSha256Base64" :
+            NSStringFromSelector(@selector(verifyHmacSha256Base64:key:signature:data:callback:)),
     };
 }
 
@@ -55,6 +75,72 @@
 - (NSString *)randomUUID {
     // Foundation возвращает UPPERCASE, а спецификация требует lowercase.
     return [[[NSUUID UUID] UUIDString] lowercaseString];
+}
+
+- (NSString *)digestSha256Base64:(NSInteger)version
+                            data:(NSString *)encodedData
+                        callback:(LynxCallbackBlock)callback {
+    if (version != SubtleBridgeVersion) {
+        return @"";
+    }
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        NSData *data = [[NSData alloc] initWithBase64EncodedString:encodedData options:0];
+        if (data == nil || data.length > UINT32_MAX) {
+            callback(@"");
+            return;
+        }
+        uint8_t digest[CC_SHA256_DIGEST_LENGTH];
+        CC_SHA256(data.bytes, (CC_LONG)data.length, digest);
+        callback([[NSData dataWithBytes:digest
+                                 length:sizeof(digest)] base64EncodedStringWithOptions:0]);
+    });
+    return @"queued";
+}
+
+- (NSString *)signHmacSha256Base64:(NSInteger)version
+                               key:(NSString *)encodedKey
+                              data:(NSString *)encodedData
+                          callback:(LynxCallbackBlock)callback {
+    if (version != SubtleBridgeVersion) {
+        return @"";
+    }
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        NSData *mac = HmacSHA256(encodedKey, encodedData);
+        callback([mac base64EncodedStringWithOptions:0] ?: @"");
+    });
+    return @"queued";
+}
+
+- (NSString *)verifyHmacSha256Base64:(NSInteger)version
+                                 key:(NSString *)encodedKey
+                           signature:(NSString *)encodedSignature
+                                data:(NSString *)encodedData
+                            callback:(LynxCallbackBlock)callback {
+    if (version != SubtleBridgeVersion) {
+        return @"";
+    }
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        NSData *signature = [[NSData alloc] initWithBase64EncodedString:encodedSignature options:0];
+        NSData *expected = HmacSHA256(encodedKey, encodedData);
+        if (signature == nil || expected == nil) {
+            callback(@"");
+            return;
+        }
+        if (signature.length != expected.length) {
+            callback(@"0");
+            return;
+        }
+
+        // Keep every byte comparison, independently of where the signature differs.
+        const uint8_t *actualBytes = signature.bytes;
+        const uint8_t *expectedBytes = expected.bytes;
+        volatile uint8_t difference = 0;
+        for (NSUInteger index = 0; index < expected.length; index++) {
+            difference |= actualBytes[index] ^ expectedBytes[index];
+        }
+        callback(difference == 0 ? @"1" : @"0");
+    });
+    return @"queued";
 }
 
 @end

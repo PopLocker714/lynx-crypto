@@ -16,12 +16,13 @@ Cryptographically secure `getRandomValues` and `randomUUID` for Lynx, using Andr
 | Integer TypedArray, in-place fill (up to 65,536 bytes) | Implemented | Implemented |
 | Lowercase UUID v4 | Implemented | Implemented |
 | Optional `globalThis.crypto` installation | Background thread | Background thread |
-| `crypto.subtle`, hashing, encryption | Not provided | Not provided |
+| `subtle.digest` using SHA-256 | Implemented | Implemented |
+| HMAC-SHA-256 (raw import, sign, verify) | Implemented | Implemented |
 
 Sparkling is the first integration host. Other Lynx hosts require their own integration
-checks. The standard-v1 runtime passed physical Android/iOS Debug/Release and Android R8
-on the recorded Sparkling profile. It is **not yet accepted as stable**: minimum OS,
-remote CI and the immutable-artifact release workflow remain open.
+checks. RNG and UUID passed physical Android/iOS Debug/Release and Android R8 on
+the recorded Sparkling profile. The new `subtle` operations and minimum OS versions
+are pending device verification.
 Exact artifacts and scenario limits are in [compatibility](./docs/compatibility.md).
 
 ## Requirements
@@ -63,6 +64,7 @@ It preserves existing functions and importing the package never installs globals
 |---|---|
 | `getRandomValues(array)` | Integer TypedArray only; same object returned. `TypeMismatchError` for float arrays/DataView; `QuotaExceededError` above 65,536 bytes |
 | `randomUUID()` | Lowercase UUID v4; rejects malformed or non-string native responses |
+| `subtle` | Web Crypto subset for SHA-256 and HMAC-SHA-256 |
 | `install()` | Installs missing functions on `globalThis.crypto`; throws when assignment fails |
 | `setNativeModule(module)` | Test injection; `null` restores native lookup |
 | `@lynx-lab/crypto/testing` | `createFakeCrypto(options)`; deterministic and **not secure**, never for production |

@@ -1,9 +1,12 @@
 import { decodeBase64Into, decodedBase64Length } from './base64.js'
 import { domError } from './errors.js'
 import { getNativeModule } from './native.js'
+import { subtle } from './subtle.js'
+import { typedArrayKind, typedArrayPrototype } from './view.js'
 
 export type { LynxCryptoNative } from './native.js'
 export { setNativeModule } from './native.js'
+export { type CryptoBufferSource, type HmacKey, type HmacUsage, subtle } from './subtle.js'
 
 /** Lowercase RFC 4122 v4 UUID returned by {@link randomUUID}. */
 export type UUID = `${string}-${string}-${string}-${string}-${string}`
@@ -23,11 +26,6 @@ export type IntegerTypedArray =
 const MAX_BYTES = 65536
 
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
-
-// The intrinsic getter reads the internal TypedArray kind across realms and ignores
-// an own Symbol.toStringTag property. DataView has no TypedArray kind.
-const typedArrayPrototype = Object.getPrototypeOf(Uint8Array.prototype)
-const typedArrayKind = Object.getOwnPropertyDescriptor(typedArrayPrototype, Symbol.toStringTag)?.get
 
 const INTEGER_ARRAY_KINDS = new Set([
     'Int8Array',
@@ -109,7 +107,7 @@ export function randomUUID(): UUID {
 }
 
 /**
- * Опционально: выставить обе функции на `globalThis.crypto` для библиотек,
+ * Опционально: установить недостающие криптографические API на `globalThis.crypto` для библиотек,
  * которые его вынюхивают (noble-curves, uuid, jose). Звать один раз, рано,
  * на фоновом потоке. Вопрос «имеет ли право библиотека ставить этот глобал
  * или это работа автора приложения» в Lynx открыт (глобалы ставятся в
@@ -122,6 +120,7 @@ export function install(): void {
         const c = g.crypto as Record<string, unknown>
         if (typeof c.getRandomValues !== 'function') c.getRandomValues = getRandomValues
         if (typeof c.randomUUID !== 'function') c.randomUUID = randomUUID
+        if (!('subtle' in c) && Object.isExtensible(c)) c.subtle = subtle
     } catch (cause) {
         throw new Error(
             '@lynx-lab/crypto: could not install onto globalThis.crypto; import the ' +

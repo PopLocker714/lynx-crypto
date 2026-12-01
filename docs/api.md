@@ -19,9 +19,29 @@ before mutation. A native exception propagates; no fallback random generator is 
 Malformed strings and non-string native results throw Error; objects are never coerced.
 `UUID` retains the template-literal type `${string}-${string}-${string}-${string}-${string}`.
 
-`install(): void` adds missing `getRandomValues`/`randomUUID` functions to
-`globalThis.crypto`. Existing functions are preserved. Assignment failure throws Error
-with the original cause. Importing the module does not mutate global state.
+## SHA-256 and HMAC
+
+The named `subtle` export provides the following asynchronous operations.
+
+- `digest('SHA-256', data)` returns 32 bytes in a new `ArrayBuffer`.
+- `importKey('raw', bytes, { name: 'HMAC', hash: 'SHA-256' }, extractable, usages)`
+  owns a copy of the non-empty raw key. Pass `sign`, `verify`, or both in `usages`.
+- `sign('HMAC', key, data)` returns the 32-byte MAC.
+- `verify('HMAC', key, signature, data)` returns `false` for a mismatched MAC.
+
+Inputs accept `ArrayBuffer`, TypedArray and `DataView`, respecting each view's
+byte range. Operations use the matching native build on BTS. Unsupported
+algorithms or missing native methods reject with `NotSupportedError`. A key
+without the required usage rejects with `InvalidAccessError`. Native failures
+reject with `OperationError`. Key material stays in JS memory for the lifetime
+of the key. The API covers the SHA-256 and HMAC operations above and exposes
+`extractable` as key metadata.
+
+`install(): void` adds missing `getRandomValues`, `randomUUID` and `subtle` to
+`globalThis.crypto`. Existing functions and an existing `subtle` are preserved. An object that
+cannot be extended can use the named `subtle` export.
+Assignment failure throws with the original cause. Importing the module does not
+mutate global state.
 
 `setNativeModule(module: LynxCryptoNative | null): void` injects a native substitute;
 `null` restores lookup. `LynxCryptoNative` exposes `randomBytesBase64(number): string`

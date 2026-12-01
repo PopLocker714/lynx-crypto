@@ -1,9 +1,25 @@
-/** Synchronous native bridge contract. Public wrappers validate returned values at runtime. */
+export type CryptoCallback = (value: unknown) => void
+
+/** Public wrappers validate native responses. Subtle operations require the newer native build. */
 export interface LynxCryptoNative {
     /** base64 ровно из `byteLength` байт CSPRNG, либо '' при отказе. */
     randomBytesBase64(byteLength: number): string
     /** lowercase RFC 4122 v4. */
     randomUUID(): string
+    digestSha256Base64?(version: number, dataBase64: string, callback: CryptoCallback): unknown
+    signHmacSha256Base64?(
+        version: number,
+        keyBase64: string,
+        dataBase64: string,
+        callback: CryptoCallback
+    ): unknown
+    verifyHmacSha256Base64?(
+        version: number,
+        keyBase64: string,
+        signatureBase64: string,
+        dataBase64: string,
+        callback: CryptoCallback
+    ): unknown
 }
 
 /**

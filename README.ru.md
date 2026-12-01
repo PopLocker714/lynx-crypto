@@ -16,12 +16,13 @@
 | Целочисленный TypedArray, заполнение на месте (до 65 536 байт) | Реализовано | Реализовано |
 | UUID v4 в нижнем регистре | Реализовано | Реализовано |
 | Опциональная установка `globalThis.crypto` | Фоновый поток | Фоновый поток |
-| `crypto.subtle`, хеширование, шифрование | Не предоставляется | Не предоставляется |
+| `subtle.digest` с SHA-256 | Реализовано | Реализовано |
+| HMAC-SHA-256 (raw import, sign, verify) | Реализовано | Реализовано |
 
 Sparkling — первый host интеграции. Другим Lynx host нужны собственные проверки.
-Runtime стандарта v1 прошёл physical Android/iOS Debug/Release и Android R8
-на зафиксированном Sparkling-профиле. **Stable пока не объявлен**: остаются minimum OS,
-remote CI и выпуск неизменяемого проверенного артефакта.
+RNG и UUID проверены на Android/iOS в Debug/Release и Android R8
+на зафиксированном Sparkling-профиле. Для новых операций `subtle` предстоит
+проверка на устройствах. Минимальные ОС открыты для проверки.
 Точные архивы и границы сценариев — в [совместимости](./docs/compatibility.ru.md).
 
 ## Требования
@@ -63,6 +64,7 @@ export function createSessionKey() {
 |---|---|
 | `getRandomValues(array)` | Только целочисленный TypedArray; возвращает тот же объект. `TypeMismatchError` для float/DataView; `QuotaExceededError` свыше 65 536 байт |
 | `randomUUID()` | UUID v4 в нижнем регистре; отклоняет некорректный или нестроковый ответ native |
+| `subtle` | SHA-256 и HMAC-SHA-256 в подмножестве Web Crypto |
 | `install()` | Ставит отсутствующие функции на `globalThis.crypto`; бросает при ошибке присваивания |
 | `setNativeModule(module)` | Инъекция для тестов; `null` возвращает поиск native |
 | `@lynx-lab/crypto/testing` | `createFakeCrypto(options)`; детерминированный и **небезопасный**, не для production |
