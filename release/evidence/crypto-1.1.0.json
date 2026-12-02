@@ -1,0 +1,141 @@
+{
+    "acceptedArchive": {
+        "schemaVersion": 1,
+        "name": "@lynx-lab/crypto",
+        "version": "1.1.0",
+        "sourceCommit": "5958cb083b453c75abb5cf3f089f9a7b729668a9",
+        "sha256": "59907c7387b26f7e795576a8ac2e9def0927d110f0493ad48e92ac7f4cc21774",
+        "policySha256": "9b60f44946eff9ee5f4168ce750b14fe30652a13b0c97af1771943b048952830",
+        "prepareRunId": "46928583683",
+        "repository": "PopLocker714/lynx-crypto"
+    },
+    "archiveComparison": {
+        "physicallyTestedArchive": {
+            "schemaVersion": 1,
+            "name": "@lynx-lab/crypto",
+            "version": "1.1.0",
+            "sourceCommit": "f956667815f732a75b791f24b2b47e33902ba894",
+            "sha256": "8f29ab5ee5756cc221fe12f8f69f85f1315bd0cb5404bc5f195c758fd596493c",
+            "policySha256": "328951a294f5382741d6ed1a583ab7e0551baa3a3dd5bd95b1fa3e52cf3e3144",
+            "prepareRunId": "46921392581",
+            "repository": "PopLocker714/lynx-crypto"
+        },
+        "unchangedFiles": 62,
+        "changedFiles": ["package/README.md", "package/README.ru.md"],
+        "scope": "The release archive differs only in the two README files. Runtime, native sources, type declarations, and package metadata are byte-identical."
+    },
+    "deviceQA": {
+        "sourceCommit": "f956667815f732a75b791f24b2b47e33902ba894",
+        "prepareRunId": "46921392581",
+        "archiveSha256": "8f29ab5ee5756cc221fe12f8f69f85f1315bd0cb5404bc5f195c758fd596493c",
+        "sparkling": "2.1.0-rc.36",
+        "lynx": "3.9.0",
+        "reactLynx": "0.125.0",
+        "mainBundleSha256": "25c5e4d11d97a2672c979e3dc432390a2c1ff7d7f7060392f34fda0a567637a3",
+        "fixtureCommit": "ebcbde7ee14f627b56f4b3ca9311c4845be1e0b7",
+        "physicalAndroid": {
+            "device": "Pixel 9",
+            "os": "Android 17",
+            "releaseR8": true,
+            "artifacts": {
+                "debug": {
+                    "file": "app-arm64-v8a-debug.apk",
+                    "sha256": "7cc77ba4ec7dbc6d29e63a5860048ef52db310f1fd82a8e300f2c1dff5cc8e3c",
+                    "checks": {
+                        "rngAndUuid": "pass",
+                        "wrapperFailureInjection": "pass",
+                        "subtle": "7/7"
+                    }
+                },
+                "release": {
+                    "file": "app-arm64-v8a-release.apk",
+                    "sha256": "086318e2459df5e42b348d8e9643f74f996be364a24bc12f5a9d5ac936a31dee",
+                    "checks": {
+                        "rngAndUuid": "pass",
+                        "wrapperFailureInjection": "pass",
+                        "subtle": "7/7"
+                    }
+                }
+            }
+        },
+        "physicalIOS": {
+            "device": "iPhone 11",
+            "os": "iOS 18.4.1",
+            "appMinimumOSVersion": "15.6",
+            "artifacts": {
+                "debug": {
+                    "file": "SparklingGoInHouse.debug.dylib",
+                    "sha256": "9dbb9751d2054d03e713d1b2b44d66185d5b04d7fe072d6308b71dd8bb1729ce",
+                    "checks": {
+                        "rngAndUuid": "pass",
+                        "wrapperFailureInjection": "pass",
+                        "subtle": "7/7"
+                    }
+                },
+                "release": {
+                    "file": "SparklingGo",
+                    "sha256": "8b51069c0b7fd94209a24260570c0a68baea44029e73bc7ae46a3a7022c4d0ad",
+                    "checks": {
+                        "rngAndUuid": "pass",
+                        "wrapperFailureInjection": "pass",
+                        "subtle": "7/7"
+                    }
+                }
+            }
+        },
+        "scenarios": {
+            "rngAndUuid": "Integer views, identity, zero length, view offsets and unchanged neighboring bytes, input rejection, 65536-byte and over-quota inputs, lowercase v4 UUIDs and distinct samples as a smoke check.",
+            "wrapperFailureInjection": "JavaScript bridge failures were injected, followed by restored native smoke. OS entropy provider failure was not forced.",
+            "subtle": "Seven native SHA-256 and HMAC-SHA-256 scenarios."
+        }
+    },
+    "nativeBindings": {
+        "checkedArchiveSha256": "8f29ab5ee5756cc221fe12f8f69f85f1315bd0cb5404bc5f195c758fd596493c",
+        "status": "binding-only",
+        "profile": "sparkling-2.1.0-rc.36-lynx-3.9.0",
+        "androidSourceFiles": 3,
+        "androidRuntime": {
+            "Debug": {
+                "org.lynxsdk.lynx:lynx": "3.9.0",
+                "com.tiktok.sparkling:sparkling": "2.1.0-rc.36"
+            },
+            "Release": {
+                "com.tiktok.sparkling:sparkling": "2.1.0-rc.36",
+                "org.lynxsdk.lynx:lynx": "3.9.0"
+            }
+        },
+        "iOSSourceFiles": 16
+    },
+    "minimumOS": {
+        "scope": "@lynx-lab/crypto 1.1.0",
+        "approval": "Maintainer approved publication with clear disclosure; full QA on declared OS minimums is deferred.",
+        "android": {
+            "os": "Android 6.0",
+            "api": 23,
+            "abi": "arm64-v8a",
+            "sha256": "c0689370a49a8936ca892e7bfad11b4050ba5cf15a1163e157b4c23f48b26f65",
+            "manifestMinSdk": 23,
+            "install": "pass",
+            "runtimeScenarios": "unverified"
+        },
+        "ios": {
+            "target": "12.0",
+            "runtimeScenarios": "unverified",
+            "reason": "No iOS 12 runtime/device and current probe minimum is iOS 15.6"
+        },
+        "disclosureFiles": ["package/README.md", "package/README.ru.md"]
+    },
+    "independentReview": {
+        "scope": "Independent review of the SHA-256/HMAC implementation previously installed in the physically tested archive. This release adds two README clarifications while retaining the same implementation and declarations.",
+        "implementationCommit": "33b3b337793e15745f03638d1f412fbe5f6eb30f",
+        "findingsAndResolutions": [
+            "Lynx may log a string in argument zero. The bridge sends the numeric protocol version before key or data. The package documents the separate runtime recording caveat.",
+            "An iOS host authorization refusal may return without invoking the callback. Acknowledgement distinguishes a refused bridge call and maps the refusal to OperationError."
+        ]
+    },
+    "randomnessSources": {
+        "android": "java.security.SecureRandom.nextBytes; UUID.randomUUID",
+        "ios": "SecRandomCopyBytes with kSecRandomDefault; NSUUID",
+        "scope": "Native providers were inspected in the package archive. Distinct samples on devices are smoke coverage."
+    }
+}

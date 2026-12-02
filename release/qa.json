@@ -1,0 +1,123 @@
+{
+    "schemaVersion": 1,
+    "name": "@lynx-lab/crypto",
+    "version": "1.1.0",
+    "sourceCommit": "5958cb083b453c75abb5cf3f089f9a7b729668a9",
+    "sha256": "59907c7387b26f7e795576a8ac2e9def0927d110f0493ad48e92ac7f4cc21774",
+    "prepareRunId": "46928583683",
+    "acceptedBy": "PopLocker714 (maintainer; publication with disclosed minimum OS coverage approved)",
+    "acceptedAt": "2026-12-02T16:50:53Z",
+    "gaps": [],
+    "checks": [
+        {
+            "id": "android-debug",
+            "status": "pass",
+            "profile": "Sparkling 2.1.0-rc.36 / Lynx 3.9.0 / ReactLynx 0.125.0; Pixel 9 / Android 17 / Debug",
+            "evidence": [
+                {
+                    "path": "release/evidence/crypto-1.1.0.json",
+                    "sha256": "74ef46e48c17df4549d84342b14a6da91cd590baa9183c6d1cfb9ad361fa1532"
+                }
+            ]
+        },
+        {
+            "id": "android-release-r8",
+            "status": "pass",
+            "profile": "Sparkling 2.1.0-rc.36 / Lynx 3.9.0 / ReactLynx 0.125.0; Pixel 9 / Android 17 / Release with R8",
+            "evidence": [
+                {
+                    "path": "release/evidence/crypto-1.1.0.json",
+                    "sha256": "74ef46e48c17df4549d84342b14a6da91cd590baa9183c6d1cfb9ad361fa1532"
+                }
+            ]
+        },
+        {
+            "id": "ios-debug",
+            "status": "pass",
+            "profile": "Sparkling 2.1.0-rc.36 / Lynx 3.9.0 / ReactLynx 0.125.0; iPhone 11 / iOS 18.4.1 / Debug",
+            "evidence": [
+                {
+                    "path": "release/evidence/crypto-1.1.0.json",
+                    "sha256": "74ef46e48c17df4549d84342b14a6da91cd590baa9183c6d1cfb9ad361fa1532"
+                }
+            ]
+        },
+        {
+            "id": "ios-release",
+            "status": "pass",
+            "profile": "Sparkling 2.1.0-rc.36 / Lynx 3.9.0 / ReactLynx 0.125.0; iPhone 11 / iOS 18.4.1 / Release",
+            "evidence": [
+                {
+                    "path": "release/evidence/crypto-1.1.0.json",
+                    "sha256": "74ef46e48c17df4549d84342b14a6da91cd590baa9183c6d1cfb9ad361fa1532"
+                }
+            ]
+        },
+        {
+            "id": "native-source-bindings",
+            "status": "pass",
+            "profile": "Sparkling 2.1.0-rc.36 / Lynx 3.9.0 / ReactLynx 0.125.0; installed Kotlin and Objective-C sources",
+            "evidence": [
+                {
+                    "path": "release/evidence/crypto-1.1.0.json",
+                    "sha256": "74ef46e48c17df4549d84342b14a6da91cd590baa9183c6d1cfb9ad361fa1532"
+                }
+            ]
+        },
+        {
+            "id": "minimum-os-disclosure-1.1.0",
+            "status": "pass",
+            "profile": "Android 6 and iOS 12 runtime unverified; README disclosure in English and Russian",
+            "evidence": [
+                {
+                    "path": "release/evidence/crypto-1.1.0.json",
+                    "sha256": "74ef46e48c17df4549d84342b14a6da91cd590baa9183c6d1cfb9ad361fa1532"
+                }
+            ]
+        },
+        {
+            "id": "independent-review",
+            "status": "pass",
+            "profile": "SHA-256 and HMAC implementation; package equivalence except READMEs",
+            "evidence": [
+                {
+                    "path": "release/evidence/crypto-1.1.0.json",
+                    "sha256": "74ef46e48c17df4549d84342b14a6da91cd590baa9183c6d1cfb9ad361fa1532"
+                }
+            ]
+        },
+        {
+            "id": "crypto-types-offsets-quota",
+            "status": "pass",
+            "profile": "Integer views, identity, zero length, offsets, invalid views, byte boundary and quota",
+            "evidence": [
+                {
+                    "path": "release/evidence/crypto-1.1.0.json",
+                    "sha256": "74ef46e48c17df4549d84342b14a6da91cd590baa9183c6d1cfb9ad361fa1532"
+                }
+            ]
+        },
+        {
+            "id": "crypto-native-failure",
+            "status": "pass",
+            "profile": "Injected bridge failures and restored native lookup across the four physical profiles",
+            "evidence": [
+                {
+                    "path": "release/evidence/crypto-1.1.0.json",
+                    "sha256": "74ef46e48c17df4549d84342b14a6da91cd590baa9183c6d1cfb9ad361fa1532"
+                }
+            ]
+        },
+        {
+            "id": "crypto-randomness-source",
+            "status": "pass",
+            "profile": "Archived native OS-backed RNG source inspection and physical RNG/UUID smoke",
+            "evidence": [
+                {
+                    "path": "release/evidence/crypto-1.1.0.json",
+                    "sha256": "74ef46e48c17df4549d84342b14a6da91cd590baa9183c6d1cfb9ad361fa1532"
+                }
+            ]
+        }
+    ]
+}
