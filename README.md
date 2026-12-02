@@ -19,10 +19,9 @@ Cryptographically secure `getRandomValues` and `randomUUID` for Lynx, using Andr
 | `subtle.digest` using SHA-256 | Implemented | Implemented |
 | HMAC-SHA-256 (raw import, sign, verify) | Implemented | Implemented |
 
-Sparkling is the first integration host. Other Lynx hosts require their own integration
-checks. RNG and UUID passed physical Android/iOS Debug/Release and Android R8 on
-the recorded Sparkling profile. The new `subtle` operations and minimum OS versions
-are pending device verification.
+Sparkling is the first integration host. The SHA-256/HMAC preview, RNG, and UUID
+passed physical Android/iOS Debug and Release checks, including Android R8.
+Minimum OS and other Lynx hosts need their own verification.
 Exact artifacts and scenario limits are in [compatibility](./docs/compatibility.md).
 
 ## Requirements

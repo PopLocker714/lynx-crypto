@@ -1,3 +1,13 @@
+## 1.1.0
+
+### Features
+
+* Add `subtle.digest()` for SHA-256.
+* Add HMAC-SHA-256 raw key import, signing, and verification through `subtle`.
+
+The new operations require the matching native Crypto module. The RNG and UUID APIs
+remain available as before.
+
 ## [1.0.3](https://github.com/[secure]/lynx-crypto/compare/v1.0.2...v1.0.3) (2026-08-29)
 
 ### 🐛 Bug Fixes

@@ -46,4 +46,14 @@ Source `9d1bd34`, SHA256 tarball `11be0db8735d435a58a4f1f4443b566d7ec4c5e0076519
 
 Source `6805c374`, архив `c73335d3eb9ec10c4c25cd3513966da46995de733047ec6c0720e5bb4fa1a290`, добавляет source-binding tooling; изменены только CONTRIBUTING EN/RU и package.json, 49 файлов идентичны. Actual native bindings и Release native smoke прошли на обоих устройствах с ReactLynx 0.125.0 / types 4.2.1 / Rsbuild 2.1.10 при прежнем native host. Evidence: probe source `616c66a`, evidence `51ae596`, `docs/evidence/lifecycle-2026-11-17/results.json`; исходные полные сценарии: Lynx Lab `72d8262`, `docs/evidence/crypto-2026-11-16/results.json`.
 
-Хеши выше относятся к историческим артефактам. Новым кандидатам нужна отдельная проверка исходников и архива. Minimum OS и готовность выпуска не подтверждены.
+## Предварительная сборка SHA-256 и HMAC-SHA-256 (2026-12-02)
+
+Исходники `33b3b33`, SHA256 архива
+`ec053dae664bcfc2aab3c9c5d2d72e4011adc508229c34e3328b400c382623db`.
+Семь сценариев SubtleCrypto и smoke RNG/UUID прошли на Pixel 9 / Android 17 и
+iPhone 11 / iOS 18.4.1 в Debug и Release, включая R8 на Android. Профиль host:
+Sparkling 2.1.0-rc.36, Lynx 3.9.0, ReactLynx 0.125.0, пробник `ebcbde7`.
+Эти результаты относятся к предварительному архиву.
+
+Новым кандидатам нужна отдельная проверка исходников и архива. Минимальные ОС
+и приёмка финального архива ещё впереди.

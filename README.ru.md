@@ -19,10 +19,9 @@
 | `subtle.digest` с SHA-256 | Реализовано | Реализовано |
 | HMAC-SHA-256 (raw import, sign, verify) | Реализовано | Реализовано |
 
-Sparkling — первый host интеграции. Другим Lynx host нужны собственные проверки.
-RNG и UUID проверены на Android/iOS в Debug/Release и Android R8
-на зафиксированном Sparkling-профиле. Для новых операций `subtle` предстоит
-проверка на устройствах. Минимальные ОС открыты для проверки.
+Sparkling — первый host интеграции. Предварительная сборка SHA-256/HMAC, RNG и UUID
+прошли проверки на физических Android/iOS в Debug и Release, включая Android R8.
+Минимальные ОС и другие Lynx host требуют отдельных проверок.
 Точные архивы и границы сценариев — в [совместимости](./docs/compatibility.ru.md).
 
 ## Требования
