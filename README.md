@@ -29,8 +29,8 @@ Exact artifacts and scenario limits are in [compatibility](./docs/compatibility.
 Calls that need native code must run on the Lynx background thread (BTS).
 ReactLynx module scope also executes on the main thread: do not generate bytes there.
 The optional `@lynx-js/types` peer is `^4.0.0`; it is compile-time metadata, not the
-installed native runtime version. Android declares min SDK 23 / compile SDK 35 / Java 11;
-iOS declares 12.0. These configured minima have not been verified on minimum-OS devices.
+installed native runtime version. Android declares min SDK 23 (Android 6) / compile SDK 35 /
+Java 11, and iOS declares 12.0. Runtime verification on Android 6 and iOS 12 remains pending.
 
 ## Install
 
